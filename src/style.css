@@ -17,6 +17,11 @@ body{
     background: var(--bg-primary);
 }
 
+html,
+body {
+    overscroll-behavior-y: none;
+}
+
 .main {
     position: absolute;
     width: 100%;
@@ -24,6 +29,7 @@ body{
     top: 0;
     left: 0;
     overflow-y: auto;
+    overscroll-behavior-y: none;
     scrollbar-width: none;
 }
 
@@ -52,7 +58,7 @@ body{
     padding: 5rem 0;
 }
 
-.page:nth-child(even){
+.page:nth-child(even),footer{
     background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
 }
 
@@ -241,6 +247,12 @@ body{
     height: fit-content;
     bottom: 0;    
     max-height: 60px;
+    transition: transform 0.6s ease-in-out;
+}
+
+.share.is-hidden {
+    transform: translateX(100%);
+    pointer-events: none;
 }
 
 .MusicName {
@@ -413,6 +425,12 @@ nav .nav-item[n-hide="true"] {
     font-family: 'CYLY', Courier, monospace;
     font-size: 1.5em;
     opacity: 0.8;
+}
+
+footer{
+    color: var(--font-color);
+    display: flex;
+    justify-content: center;
 }
 
 /* Optimize for mobile */

@@ -2,6 +2,15 @@ const mainWrapper = document.getElementById("main");
 LinkBtnNum = 1;
 let lastScrollTop = 0;
 const nav = document.getElementById('nav-toolbar');
+const musicBar = document.getElementById('share');
+
+function updateMusicBarVisibility() {
+    const isAtBottom = mainWrapper.scrollTop + mainWrapper.clientHeight >= mainWrapper.scrollHeight - 1;
+    musicBar.classList.toggle('is-hidden', isAtBottom);
+}
+
+mainWrapper.addEventListener('scroll', updateMusicBarVisibility, { passive: true });
+updateMusicBarVisibility();
 
 document.addEventListener('DOMContentLoaded', () => {
     const { profile, SEO, links, display } = setting;
