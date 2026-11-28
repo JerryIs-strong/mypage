@@ -232,7 +232,7 @@ body {
     color: #fff !important;
     text-decoration: none !important;
     z-index: 10;
-    position: absolute;
+    position: fixed;
     bottom: 20px;
     right: 20px;
     font-weight: bold;
