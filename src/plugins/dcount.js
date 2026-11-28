@@ -55,18 +55,9 @@ function calculateProgress(startDate, endDate, isAnnual) {
     return (elapsed / total) * 100;
 }
 
-function createCard(name, startDay, dayCount, isAnnual = false, endDate = null, isClosed = false) {
+function createCard(name, startDay, dayCount, isAnnual = false, endDate = null) {
     const card = document.createElement('div');
     card.className = 'dcount-card';
-    card.setAttribute('role', 'listitem');
-    card.dataset.countdownState = isClosed
-        ? 'closed'
-        : dayCount > 0
-            ? 'upcoming'
-            : dayCount < 0
-                ? 'elapsed'
-                : 'today';
-
     const startDayElement = document.createElement('div');
     startDayElement.textContent = endDate ? `${startDay} - ${endDate}` : startDay;
     startDayElement.className = 'dcount-card-start-day';
@@ -74,32 +65,13 @@ function createCard(name, startDay, dayCount, isAnnual = false, endDate = null, 
     title.textContent = name;
     title.className = 'dcount-card-title';
     const dayCountElement = document.createElement('div');
-    dayCountElement.textContent = isClosed
-        ? 'Ended'
-        : dayCount > 0
-            ? `D-${dayCount}`
-            : dayCount < 0
-                ? `D+${Math.abs(dayCount)}`
-                : 'Today';
-    dayCountElement.className = 'dcount-card-day-count';
-
-    const countLabel = document.createElement('div');
-    countLabel.className = 'dcount-card-count-label';
-    countLabel.textContent = isClosed
-        ? 'This event has ended'
-        : dayCount > 0
-            ? 'days to go'
-            : dayCount < 0
-                ? 'days since'
-                : 'Happening today';
-    dayCountElement.setAttribute('aria-label', `${dayCountElement.textContent}, ${countLabel.textContent}`);
-
-    if (dayCount === 0 && !isClosed) {
+    dayCountElement.textContent = dayCount > 0 ? `D-${dayCount}` : `D+${Math.abs(dayCount)}`;
+    if (dayCount === 0) {
         card.setAttribute('data-today', true);
     }
+    dayCountElement.className = 'dcount-card-day-count';
     card.appendChild(title);
     card.appendChild(dayCountElement);
-    card.appendChild(countLabel);
     card.appendChild(startDayElement);
     return card;
 }
@@ -123,18 +95,11 @@ function renderDayCounts() {
                 const dayCount = calculateDayCount(event.start_date, isAnnual);
                 const isClosed = isEventClosed(event.end_date);
                 if (isClosed && !isAnnual) {
-                    const card = createCard(
-                        event.name,
-                        `${event.start_date} - ${event.end_date}`,
-                        0,
-                        false,
-                        null,
-                        true
-                    );
+                    const card = createCard("Closed", "N/A", -999);
                     const wrapper = document.createElement('div');
                     wrapper.className = 'dcount-closed-wrapper';
                     const closedLabel = document.createElement('div');
-                    closedLabel.textContent = 'Event ended';
+                    closedLabel.textContent = 'Closed';
                     closedLabel.className = 'dcount-closed-label';
                     wrapper.appendChild(closedLabel);
                     card.appendChild(wrapper);
@@ -145,11 +110,6 @@ function renderDayCounts() {
                         const progress = calculateProgress(event.start_date, event.end_date, isAnnual);
                         const progressBar = document.createElement('div');
                         progressBar.className = 'dcount-progress-bar';
-                        progressBar.setAttribute('role', 'progressbar');
-                        progressBar.setAttribute('aria-label', `${event.name} progress`);
-                        progressBar.setAttribute('aria-valuemin', '0');
-                        progressBar.setAttribute('aria-valuemax', '100');
-                        progressBar.setAttribute('aria-valuenow', String(Math.round(progress)));
                         const progressFill = document.createElement('div');
                         progressFill.className = 'dcount-progress-fill';
                         progressFill.style.width = `${progress}%`;

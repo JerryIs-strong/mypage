@@ -4,19 +4,12 @@ let lastScrollTop = 0;
 const nav = document.getElementById('nav-toolbar');
 const musicBar = document.getElementById('share');
 
-function updateMusicBarVisibility(event) {
-    const rootScroller = document.scrollingElement || document.documentElement;
-    const scrollContainer = event?.target === document || event?.target === document.documentElement || event?.target === document.body
-        ? rootScroller
-        : mainWrapper;
-    const remainingScroll = scrollContainer.scrollHeight - scrollContainer.clientHeight - scrollContainer.scrollTop;
-    const isAtBottom = remainingScroll <= 32;
+function updateMusicBarVisibility() {
+    const isAtBottom = mainWrapper.scrollTop + mainWrapper.clientHeight >= mainWrapper.scrollHeight - 1;
     musicBar.classList.toggle('is-hidden', isAtBottom);
 }
 
 mainWrapper.addEventListener('scroll', updateMusicBarVisibility, { passive: true });
-document.addEventListener('scroll', updateMusicBarVisibility, { capture: true, passive: true });
-window.addEventListener('resize', updateMusicBarVisibility);
 updateMusicBarVisibility();
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -101,17 +94,14 @@ function createLink(icon, target, url, linkName, onclick) {
     }
 
     const LinkInfoTab = document.createElement('div');
-    const LinkIconBox = document.createElement('span');
     const LinkBtnIcon = document.createElement('i');
     const LinkBtnTitle = document.createElement('div');
     LinkInfoTab.className = 'link-info-tab';
-    LinkIconBox.className = 'link-icon-box';
     LinkBtnWrapper.className = 'link-btn-box';
 
     LinkBtnTitle.innerText = linkName;
     LinkBtnTitle.className = 'link-title';
-    LinkIconBox.appendChild(LinkBtnIcon);
-    LinkInfoTab.appendChild(LinkIconBox);
+    LinkInfoTab.appendChild(LinkBtnIcon);
     LinkInfoTab.appendChild(LinkBtnTitle);
     LinkBtnWrapper.appendChild(LinkInfoTab);
 
@@ -297,142 +287,10 @@ function NavLink(links) {
 function Background(backgroundUrl) {
     const homePage = document.getElementById('bg');
     if (backgroundUrl.length > 0 && backgroundUrl.includes('/')) {
-        homePage.addEventListener('load', () => applyBackgroundThemeColor(homePage), { once: true });
-        homePage.addEventListener('error', () => {
-            console.warn('Failed to load the configured background image.');
-        }, { once: true });
         homePage.src = backgroundUrl;
     } else {
         debug("Local wallpaper setting error", "warn");
     }
-}
-
-function applyBackgroundThemeColor(image) {
-    const sampleSize = 48;
-    const canvas = document.createElement('canvas');
-    canvas.width = sampleSize;
-    canvas.height = sampleSize;
-
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (!context) {
-        console.warn('Could not create a canvas to sample the background color.');
-        return;
-    }
-
-    context.drawImage(image, 0, 0, sampleSize, sampleSize);
-
-    let pixels;
-    try {
-        pixels = context.getImageData(0, 0, sampleSize, sampleSize).data;
-    } catch (error) {
-        if (error.name === 'SecurityError') {
-            console.warn('Cannot sample a cross-origin background image without CORS permission.');
-            return;
-        }
-        throw error;
-    }
-
-    const hueBins = Array.from({ length: 24 }, () => ({
-        score: 0,
-        red: 0,
-        green: 0,
-        blue: 0
-    }));
-
-    for (let index = 0; index < pixels.length; index += 4) {
-        const red = pixels[index];
-        const green = pixels[index + 1];
-        const blue = pixels[index + 2];
-        const maximum = Math.max(red, green, blue);
-        const minimum = Math.min(red, green, blue);
-        const difference = maximum - minimum;
-        const lightness = (maximum + minimum) / 510;
-        const saturation = maximum === 0 ? 0 : difference / maximum;
-
-        if (difference === 0 || saturation < 0.2 || lightness < 0.1 || lightness > 0.95) {
-            continue;
-        }
-
-        let hue;
-        if (maximum === red) {
-            hue = 60 * (((green - blue) / difference) % 6);
-        } else if (maximum === green) {
-            hue = 60 * ((blue - red) / difference + 2);
-        } else {
-            hue = 60 * ((red - green) / difference + 4);
-        }
-        if (hue < 0) hue += 360;
-
-        const weight = saturation * (1 - Math.abs(lightness - 0.55) * 0.5);
-        const bin = hueBins[Math.floor(hue / 15) % hueBins.length];
-        bin.score += weight;
-        bin.red += red * weight;
-        bin.green += green * weight;
-        bin.blue += blue * weight;
-    }
-
-    const dominantBin = hueBins.reduce((dominant, bin) => bin.score > dominant.score ? bin : dominant);
-    if (dominantBin.score === 0) {
-        console.warn('The background image has no distinct color to use as a theme accent.');
-        return;
-    }
-
-    const sourceRed = dominantBin.red / dominantBin.score / 255;
-    const sourceGreen = dominantBin.green / dominantBin.score / 255;
-    const sourceBlue = dominantBin.blue / dominantBin.score / 255;
-    const sourceMaximum = Math.max(sourceRed, sourceGreen, sourceBlue);
-    const sourceMinimum = Math.min(sourceRed, sourceGreen, sourceBlue);
-    const sourceDifference = sourceMaximum - sourceMinimum;
-    let hue = 0;
-    let saturation = 0;
-    let lightness = (sourceMaximum + sourceMinimum) / 2;
-
-    if (sourceDifference !== 0) {
-        saturation = sourceDifference / (1 - Math.abs(2 * lightness - 1));
-        if (sourceMaximum === sourceRed) {
-            hue = 60 * (((sourceGreen - sourceBlue) / sourceDifference) % 6);
-        } else if (sourceMaximum === sourceGreen) {
-            hue = 60 * ((sourceBlue - sourceRed) / sourceDifference + 2);
-        } else {
-            hue = 60 * ((sourceRed - sourceGreen) / sourceDifference + 4);
-        }
-        if (hue < 0) hue += 360;
-    }
-
-    saturation = Math.max(0.58, Math.min(0.82, saturation));
-    lightness = Math.max(0.56, Math.min(0.7, lightness));
-
-    const toRgb = (h, s, l) => {
-        const chroma = (1 - Math.abs(2 * l - 1)) * s;
-        const hueSegment = h / 60;
-        const intermediate = chroma * (1 - Math.abs((hueSegment % 2) - 1));
-        const offset = l - chroma / 2;
-        let channels;
-
-        if (hueSegment < 1) channels = [chroma, intermediate, 0];
-        else if (hueSegment < 2) channels = [intermediate, chroma, 0];
-        else if (hueSegment < 3) channels = [0, chroma, intermediate];
-        else if (hueSegment < 4) channels = [0, intermediate, chroma];
-        else if (hueSegment < 5) channels = [intermediate, 0, chroma];
-        else channels = [chroma, 0, intermediate];
-
-        return channels.map((channel) => Math.round((channel + offset) * 255));
-    };
-
-    const accent = toRgb(hue, saturation, lightness);
-    const accentHover = toRgb(hue, Math.max(0.5, saturation - 0.08), Math.min(0.8, lightness + 0.1));
-    const accentRgb = accent.join(', ');
-    const accentColor = `rgb(${accentRgb})`;
-    const rootStyle = document.documentElement.style;
-
-    rootStyle.setProperty('--accent', accentColor);
-    rootStyle.setProperty('--accent-rgb', accentRgb);
-    rootStyle.setProperty('--accent-hover', `rgb(${accentHover.join(', ')})`);
-    rootStyle.setProperty('--theme-font-color', accentColor);
-    rootStyle.setProperty('--theme-border-color', accentColor);
-    rootStyle.setProperty('--theme-highlight-color', `rgba(${accentRgb}, 0.34)`);
-    rootStyle.setProperty('--tags-icon', accentColor);
-    rootStyle.setProperty('--btn-hover-color', accentColor);
 }
 
 function HolderIcon(holderIcon) {
