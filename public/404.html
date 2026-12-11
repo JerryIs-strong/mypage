@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 - Page Not Found</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;700&display=swap" />
+  <script async src="https://kit.fontawesome.com/ba7cf5430a.js" crossorigin="anonymous"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inconsolata', ui-monospace, SFMono-Regular, Menlo, monospace;
+      background-color: #1e1e1e;
+      color: #c8c8c8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    .terminal-container {
+      background-color: #1e1e1e;
+      border: 1px solid #4e4e4e;
+      border-radius: 5px;
+      padding: 2rem;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    }
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .terminal-header h2 {
+      font-size: 2rem;
+      font-weight: 400;
+      color: #c8c8c8;
+      text-align: center;
+    }
+
+    .terminal-output {
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .terminal-status {
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+      color: #9aa0a6;
+      min-height: 1.25rem;
+    }
+
+    .terminal-input {
+      display: flex;
+      align-items: center;
+      margin-top: 0.75rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .terminal-input span {
+      font-size: 1rem;
+      margin-right: 0.5rem;
+      color: #7ee787;
+    }
+
+    .terminal-input input {
+      flex-grow: 1;
+      background-color: transparent;
+      border: none;
+      color: #c8c8c8;
+      font-family: 'Inconsolata', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .tips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      margin-bottom: 10px;
+    }
+
+    .tips-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      color: #c8c8c8;
+      text-decoration: none;
+      transition: color 0.3s, border-color 0.3s;
+      animation: bounce 2s infinite;
+      border: 1px solid #8a8a8a;
+      border-radius: 30px;
+      width: fit-content;
+      padding: 5px 15px;
+    }
+
+    .tips-btn:hover {
+      color: #fafafa;
+      border-color: #fafafa;
+    }
+
+    @media screen and (max-width: 600px) {
+      .tips-btn:not(:first-child) {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tips-btn {
+        animation: none;
+      }
+    }
+
+    @keyframes bounce {
+      0%,
+      20%,
+      50%,
+      80%,
+      100% {
+        transform: translateY(0);
+      }
+      40% {
+        transform: translateY(-8px);
+      }
+      60% {
+        transform: translateY(-5px);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="terminal-container">
+    <div class="terminal-header">
+      <h2>ERROR 404 - Page Not Found</h2>
+    </div>
+    <div class="terminal-output">
+      Oops, it looks like the page you're looking for doesn't exist. Can I help you find what you're looking for?
+    </div>
+    <div class="tips">
+      <a id="home-link" href="./" class="tips-btn"><i class="fa-regular fa-lightbulb" aria-hidden="true"></i> Back to Home</a>
+      <a href="https://developer.mozilla.org/zh-TW/docs/Web/HTTP/Status/404" target="_blank" rel="noopener noreferrer" class="tips-btn"><i class="fa-regular fa-lightbulb" aria-hidden="true"></i> What happened</a>
+    </div>
+    <div class="terminal-input">
+      <span>$</span>
+      <input type="text" aria-label="Terminal command input" placeholder="Type your command..." />
+    </div>
+    <div class="terminal-status" id="terminal-status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    (function () {
+      var homeLink = document.getElementById('home-link');
+      var path = window.location.pathname || '/';
+      if (homeLink) {
+        homeLink.setAttribute('href', './');
+        var dirPath = path.endsWith('/') ? path : (path.slice(0, path.lastIndexOf('/') + 1) || '/');
+        var segments = dirPath.split('/').filter(Boolean);
+        var candidates = ['./'];
+        for (var i = 1; i <= segments.length; i++) {
+          candidates.push('../'.repeat(i));
+        }
+        if (typeof fetch === 'function') {
+          Promise.all(
+            candidates.map(function (base) {
+              return fetch(base + 'data/setting.json', { method: 'HEAD', cache: 'no-cache' })
+                .then(function (res) {
+                  if (res && res.status === 405) {
+                    return fetch(base + 'data/setting.json', { cache: 'no-cache' });
+                  }
+                  return res;
+                })
+                .then(function (res) {
+                  return Boolean(res && res.ok);
+                })
+                .catch(function () {
+                  return false;
+                });
+            })
+          ).then(function (results) {
+            var matchIdx = results.indexOf(true);
+            if (matchIdx !== -1) {
+              homeLink.setAttribute('href', candidates[matchIdx]);
+            }
+          });
+        }
+      }
+
+      var input = document.querySelector('.terminal-input input');
+      var status = document.getElementById('terminal-status');
+      var clearTimer = null;
+
+      if (input) {
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            var cmd = input.value.trim();
+            if (cmd === 'home' || cmd === 'cd ~' || cmd === 'cd /') {
+              window.location.href = homeLink ? homeLink.getAttribute('href') : './';
+              return;
+            }
+            if (status && cmd) {
+              status.textContent = 'zsh: command not found: ' + cmd;
+            }
+            if (clearTimer) {
+              clearInterval(clearTimer);
+            }
+            clearTimer = setInterval(function () {
+              if (input.value.length > 0) {
+                input.value = input.value.slice(0, -1);
+              } else {
+                clearInterval(clearTimer);
+                clearTimer = null;
+              }
+            }, 80);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+
+</html>

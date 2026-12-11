@@ -1,0 +1,162 @@
+{
+    "profile": {
+        "website_name": "MY Page",
+        "subtitle": "Hello, Nice to meet you~",
+        "tags": [
+            {
+                "name": "HKSYU",
+                "icon": "school"
+            },
+            {
+                "name": "FinTech",
+                "icon": "candlestick_chart"
+            },
+            {
+                "name": "ISFP"
+            },
+            {
+                "name": "852",
+                "icon": "add"
+            }
+        ],
+        "icon": {
+            "url": "./img/96361414.webp"
+        },
+        "favicon": {
+            "default": "./img/33a3af0456db6757ff0fe195b33b5f20.jpg"
+        }
+    },
+    "SEO": {
+        "description": "",
+        "language": "zh-HK",
+        "google_verification": false
+    },
+    "display": {
+        "background": {
+            "url": "./img/head_background.png"
+        },
+        "title": {
+            "method": "greeting",
+            "advanced_setting": {}
+        },
+        "nav": {
+            "custome_page_icon": {
+                "Home": "home",
+                "Links": "link",
+                "Day Counter": "event",
+                "Thanks": "emoticon"
+            },
+            "external_link": [
+                {
+                    "name": "IDLE",
+                    "url": "https://www.instagram.com/i_dle_official/",
+                    "icon": "./img/1000009888_dark.webp"
+                },
+                {
+                    "name": "=Love",
+                    "url": "https://equal-love.jp/",
+                    "icon": "favorite"
+                }
+            ]
+        },
+        "share": {
+            "enable": true,
+            "music": {
+                "enable": true,
+                "music_data": [
+                    {
+                        "name": "Neverland",
+                        "artist": "(G)I-DLE",
+                        "album": "I SWAY",
+                        "url": "https://music.youtube.com/watch?v=t0Dox99MAIc"
+                    },
+                    {
+                        "name": "Last Forever",
+                        "artist": "(G)I-DLE",
+                        "album": "I SWAY",
+                        "url": "https://music.youtube.com/watch?v=docmg0oGpXY"
+                    },
+                    {
+                        "name": "君の第3ボタン",
+                        "artist": "=LOVE",
+                        "album": "呪って呪って",
+                        "url": "https://music.youtube.com/watch?v=hA0tpUnrD4w"
+                    },
+                    {
+                        "name": "⁠我很小朋友",
+                        "artist": "Gareth.T",
+                        "album": "THE PROTÉGÉ",
+                        "url": "https://music.youtube.com/watch?v=Ur39fMK-57o"
+                    },
+                    {
+                        "name": "王菀之嘅歌鼓勵人",
+                        "artist": "王菀之,Teddy Fan,Billy Choi",
+                        "album": "王菀之嘅歌鼓勵人",
+                        "url": "https://music.youtube.com/watch?v=Gx7aJXP650I"
+                    },
+                    {
+                        "name": "旋轉木馬",
+                        "artist": "米爺,Feanna Wong",
+                        "album": "旋轉木馬",
+                        "url": "https://music.youtube.com/watch?v=N4hKAVbncCE"
+                    },
+                    {
+                        "name": "COVER STORY",
+                        "artist": "Billy Choi,床哥",
+                        "album": "COVER STORY",
+                        "url": "https://music.youtube.com/watch?v=FnqrCIVjv10"
+                    },
+                    {
+                        "name": "月亮代表我",
+                        "artist": "Moon Tang",
+                        "album": "月亮代表我",
+                        "url": "https://music.youtube.com/watch?v=qoBCq8AJQjg"
+                    }
+                ]
+            }
+        },
+        "blur": true,
+        "theme": "classic"
+    },
+    "links": [
+        {
+            "enable": true,
+            "name": "Instagram",
+            "icon": {
+                "type": "fontawesome",
+                "fontawesome": "fa fa-instagram"
+            },
+            "url": "https://www.instagram.com/jerry_hwk/",
+            "target": "blank"
+        },
+        {
+            "enable": true,
+            "name": "Github",
+            "icon": {
+                "type": "fontawesome",
+                "fontawesome": "fa-brands fa-github"
+            },
+            "url": "https://github.com/JerryIs-strong",
+            "target": "blank"
+        },
+        {
+            "enable": true,
+            "name": "Threads",
+            "icon": {
+                "type": "fontawesome",
+                "fontawesome": "fa-brands fa-threads"
+            },
+            "url": "https://www.threads.net/@jerry_hwk",
+            "target": "blank"
+        }
+    ],
+    "debug": false,
+    "plugins": {
+        "list": [
+            "dcount",
+            "announcement",
+            "hko_warning",
+            "external_link_confirm"
+        ]
+    }
+}
